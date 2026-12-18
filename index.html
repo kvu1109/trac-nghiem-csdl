@@ -48,6 +48,13 @@ code,pre{font-family:ui-monospace,"Cascadia Code",Menlo,Consolas,"DejaVu Sans Mo
 .w{margin-top:12px}.w .card{border-left:4px solid var(--no)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--fg)}
+.exam-card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-top:8px}
+.exam-card .bar{margin-bottom:4px}
+.exam-warn{color:var(--no);font-size:.85rem;margin:4px 0 8px}
+.batch-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.batch-btn{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-size:.85rem}
+.batch-btn.on{border-color:var(--ac);background:var(--cb);font-weight:700}
+.batch-btn.done{border-color:var(--ok);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -417,13 +424,33 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px so
 {"id":"ADV-025","chuDe":"View, Index, Procedure, Trigger, Transaction","doKho":3,"loaiBay":"GRANT và REVOKE theo phạm vi quyền","cauHoi":"Người dùng `'an'@'localhost'` được thực hiện lần lượt: (1) `GRANT SELECT ON classicmodels.* TO 'an'@'localhost';` (2) `GRANT INSERT ON classicmodels.customers TO 'an'@'localhost';` (3) `REVOKE INSERT ON classicmodels.customers FROM 'an'@'localhost';`. Sau đó `an` làm được gì?","dapAn":["Vẫn SELECT được mọi bảng trong classicmodels, nhưng không INSERT được vào customers","Không còn quyền nào","Chỉ SELECT được bảng customers","SELECT và INSERT được mọi bảng trong classicmodels"],"dung":0,"giaiThich":"REVOKE ở lệnh (3) chỉ thu hồi quyền INSERT trên bảng customers. Quyền SELECT cấp ở mức CSDL (lệnh 1) không bị ảnh hưởng, nên `an` vẫn đọc được mọi bảng.\n“Không còn quyền nào” sai vì SELECT ở mức CSDL vẫn còn.\n“Chỉ SELECT được customers” sai vì quyền SELECT áp dụng cho mọi bảng của classicmodels.\n“SELECT và INSERT mọi bảng” sai vì INSERT chỉ từng được cấp cho customers (và đã bị thu hồi).","nguon":"Chương 8, mục 8.6"}
 ]
 </script>
+<script id="exams" type="application/json">
+[
+{"ma":"DE1","ten":"Đề cuối kỳ mẫu 1","thoiGianPhut":45,"loSoCau":5,"cauHoi":["GEN-001","GEN-011","DE1-03","DE1-04","DE1-05","DE1-06","DE1-07","MAP-002","MAP-012","MAP-026","RA-005","RA-018","SQL-004","SQL-011","SQLA-034","SQLA-033","RA-017","RA-033","NF-004","NF-017","FD-002","FD-027","DE1-23","DE1-24","DE1-25","DE1-26","DE1-27"]},
+{"ma":"DE2","ten":"Đề cuối kỳ mẫu 2","thoiGianPhut":45,"loSoCau":5,"cauHoi":["GEN-006","FIN-019","DE2-03","DE2-04","DE2-05","DE2-06","DE2-07","MAP-007","MAP-015","REL-021","RA-004","RA-013","SQL-006","SQL-013","SQLA-031","SQL-025","RA-019","RA-032","NF-008","NF-015","FD-004","FD-023","DE2-23","DE2-24","DE2-25","DE2-26","DE2-27"]},
+{"ma":"DE3","ten":"Đề cuối kỳ mẫu 3","thoiGianPhut":45,"loSoCau":5,"cauHoi":["GEN-005","GEN-016","DE3-03","DE3-04","DE3-05","DE3-06","DE3-07","MAP-004","MAP-016","MAP-029","RA-007","RA-022","SQL-008","SQL-015","SQLA-038","SQLA-032","RA-020","RA-037","NF-006","NF-018","FD-008","FD-029","DE3-23","DE3-24","DE3-25","DE3-26","DE3-27"]},
+{"ma":"DE4","ten":"Đề cuối kỳ mẫu 4","thoiGianPhut":45,"loSoCau":5,"cauHoi":["FIN-018","GEN-009","DE4-03","DE4-04","DE4-05","DE4-06","DE4-07","MAP-009","MAP-018","REL-023","RA-003","RA-024","SQL-009","SQL-017","SQLA-036","SQLA-039","RA-016","RA-031","NF-007","NF-022","FD-006","FD-028","DE4-23","DE4-24","DE4-25","DE4-26","DE4-27"]},
+{"ma":"DE5","ten":"Đề cuối kỳ mẫu 5 (khó hơn)","thoiGianPhut":45,"loSoCau":5,"cauHoi":["GEN-002","GEN-019","DE5-03","DE5-04","DE5-05","DE5-06","DE5-07","MAP-001","MAP-019","MAP-027","RA-009","RA-015","SQL-007","SQL-021","SQLA-040","SQL-027","RA-014","RA-035","NF-010","NF-030","FD-005","FD-030","DE5-23","DE5-24","DE5-25","DE5-26","DE5-27"]}
+]
+</script>
 <main id="app"></main>
 <script>
-let IMP=[],BANK=[],DUP=[],TP=[],MSG='';
+let IMP=[],BANK=[],DUP=[],TP=[],MSG='',EXAMS=[],EMSG='';
 try{IMP=JSON.parse(localStorage.getItem('csdl-bank-imp')||'[]')}catch(e){}
 const BASE=[...document.querySelectorAll('script.bank')].flatMap(s=>JSON.parse(s.textContent||'[]'));
-function build(){const seen={};BANK=[];DUP=[];const src=IMP.length?BASE.filter(q=>!/^MAU-/.test(q.id)).concat(IMP):BASE;src.forEach(q=>{if(seen[q.id])DUP.push(q.id);else{seen[q.id]=1;BANK.push(q)}});TP=[...new Set(BANK.map(q=>q.chuDe))]}
+const BASE_EXAMS=(()=>{try{return JSON.parse((document.getElementById('exams')||{}).textContent||'[]')}catch(e){return[]}})();
+let IMP_EXAMS=[];
+try{IMP_EXAMS=JSON.parse(localStorage.getItem('csdl-exams-imp')||'[]')}catch(e){}
+
+function build(){
+  const seen={};BANK=[];DUP=[];
+  const src=IMP.length?BASE.filter(q=>!/^MAU-/.test(q.id)).concat(IMP):BASE;
+  src.forEach(q=>{if(seen[q.id])DUP.push(q.id);else{seen[q.id]=1;BANK.push(q)}});
+  TP=[...new Set(BANK.map(q=>q.chuDe))];
+  EXAMS=IMP_EXAMS.length?IMP_EXAMS:BASE_EXAMS;
+}
 build();
+
 const KEY='csdl-quiz-v1',DK=['Dễ','Trung bình','Khó'];
 let P={wrong:{},stat:{},theme:'',cfg:{}},S=null,T=null,RA=false;
 try{const r=localStorage.getItem(KEY);if(r)P=Object.assign(P,JSON.parse(r))}catch(e){}
@@ -438,64 +465,184 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 if(P.theme)document.documentElement.dataset.theme=P.theme;
 function tog(){const d=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');P.theme=d==='dark'?'light':'dark';document.documentElement.dataset.theme=P.theme;save()}
 const pool=()=>BANK.filter(q=>(!F.topics.length||F.topics.includes(q.chuDe))&&(!F.diffs.length||F.diffs.includes(q.doKho))&&(F.mode!=='review'||P.wrong[q.id]));
+const mapById=()=>{const m={};BANK.forEach(q=>m[q.id]=q);return m};
 function tgl(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);home()}
-function upd(){P.cfg=F;save();const n=pool().length;$('cnt').textContent='Có '+n+' câu phù hợp'+(F.mode==='review'&&!n?'. Chưa có câu sai nào để ôn.':'.')}
+function upd(){P.cfg=F;save();const el=$('cnt');if(!el)return;const n=pool().length;el.textContent='Có '+n+' câu phù hợp'+(F.mode==='review'&&!n?'. Chưa có câu sai nào để ôn.':'.')}
 function rec(q,ok){const s=P.stat[q.id]||[0,0];s[1]++;if(ok)s[0]++;P.stat[q.id]=s;if(ok)delete P.wrong[q.id];else P.wrong[q.id]=1;save()}
 function rst(){if(!RA){RA=true;home();return}P.wrong={};P.stat={};RA=false;save();home()}
-function home(){clearInterval(T);const t=Object.values(P.stat).reduce((a,s)=>[a[0]+s[0],a[1]+s[1]],[0,0]);
-const m=[['practice','Luyện tập','Có đáp án và giải thích ngay'],['exam','Thi thử','Chấm cuối bài, có đồng hồ'],['review','Ôn câu sai',Object.keys(P.wrong).length+' câu đang sai']];
-$('app').innerHTML=`<div class=bar><h1>Trắc nghiệm Cơ sở dữ liệu</h1><button class=ghost onclick=tog()>Sáng/Tối</button></div>
-<p class=mu>${BANK.length} câu trong ngân hàng${t[1]?`, đã trả lời ${t[1]} lượt, đúng ${Math.round(100*t[0]/t[1])}%`:''}.</p>
-<h2>Chế độ</h2><div class=grid>${m.map(x=>`<button class="seg ${F.mode===x[0]?'on':''}" onclick="F.mode='${x[0]}';home()"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
-<h2>Chủ đề</h2><div class=chips>${TP.map((x,i)=>`<button class="chip ${F.topics.includes(x)?'on':''}" onclick="tgl(F.topics,TP[${i}])">${esc(x)}</button>`).join('')}</div>
-<h2>Độ khó</h2><div class=chips>${DK.map((x,i)=>`<button class="chip ${F.diffs.includes(i+1)?'on':''}" onclick="tgl(F.diffs,${i+1})">${x}</button>`).join('')}</div>
-<h2>Tùy chọn</h2><div class=row><label>Số câu (0 là tất cả)<input type=number min=0 value=${F.n} oninput="F.n=Math.max(0,+this.value||0);upd()"></label>${F.mode==='exam'?`<label>Thời gian (phút)<input type=number min=1 value=${F.min} oninput="F.min=Math.max(1,+this.value||1);upd()"></label>`:''}</div>
-<label class=chk><input type=checkbox ${F.shuf?'checked':''} onchange="F.shuf=this.checked;upd()"> Xáo trộn thứ tự câu và đáp án</label>
-<p id=cnt class=mu></p><button class=main onclick=start()>Bắt đầu làm bài</button>
-<button class=ghost onclick=rst()>${RA?'Bấm lại để xóa toàn bộ tiến độ':'Xóa tiến độ'}</button>
-<h2>Ngân hàng câu hỏi</h2><p class=mu>Đang có ${BANK.length} câu${DUP.length?'; bỏ qua '+DUP.length+' id trùng ('+DUP.slice(0,6).join(', ')+')':''}.</p>
-<textarea id=imp rows=4 placeholder='Dán mảng JSON của một hoặc nhiều lô câu hỏi'></textarea>
-<label class=chk><input type=checkbox id=ow> Cho phép câu mới ghi đè câu cùng id (dùng khi nhập lô thay thế)</label>
-<div class=row><button class=ghost onclick=doImp()>Nhập JSON</button><button class=ghost onclick=showJ()>Xem JSON hiện có</button><button class=ghost onclick=clrImp()>Xóa phần đã nhập</button></div>${MSG?'<pre>'+esc(MSG)+'</pre>':''}`;upd()}
+
+function renderExams(){
+  const mp=mapById();
+  if(!EXAMS.length)return '<p class=mu>Chưa có đề thi nào.</p>';
+  return EXAMS.map((ex,idx)=>{
+    const found=ex.cauHoi.filter(id=>mp[id]);
+    const miss=ex.cauHoi.filter(id=>!mp[id]);
+    const lo=ex.loSoCau||0;
+    const batches=lo>0?Math.ceil(found.length/lo):1;
+    return `<div class=exam-card>
+      <div class=bar><b>${esc(ex.ten)}</b><span class=mu>${esc(ex.ma)}</span></div>
+      <div class=mu>${ex.thoiGianPhut} phút · Có ${found.length}/${ex.cauHoi.length} câu${lo>0?` · ${batches} lô (${lo} câu/lô)`:''}</div>
+      ${miss.length?`<div class=exam-warn>Thiếu ${miss.length} câu chưa có trong ngân hàng: ${esc(miss.join(', '))}</div>`:''}
+      <div class=row style="margin-top:8px">
+        <button class=main style="margin:0;flex:1" ${found.length?'':'disabled'} onclick="startExam(${idx},false)">Làm ngay (${found.length} câu)</button>
+        ${lo>0?`<button class=ghost style="flex:1" ${found.length?'':'disabled'} onclick="startExam(${idx},true)">Làm theo lô (${lo} câu/lô)</button>`:''}
+      </div>
+    </div>`;
+  }).join('') +
+  `<h2>Cập nhật danh sách đề thi (JSON)</h2>
+   <textarea id=impEx rows=3 placeholder='Dán mảng JSON danh sách đề thi'></textarea>
+   <div class=row style="margin-top:6px"><button class=ghost onclick=doImpEx()>Nhập đề thi JSON</button><button class=ghost onclick=clrImpEx()>Khôi phục đề mặc định</button></div>
+   ${EMSG?'<pre>'+esc(EMSG)+'</pre>':''}`;
+}
+
+function doImpEx(){
+  const t=$('impEx').value.trim().replace(/```(json)?/g,'');
+  if(!t){EMSG='Chưa dán JSON đề thi.';home();return}
+  let a;try{a=JSON.parse(t)}catch(e){EMSG='JSON không hợp lệ: '+e.message;home();return}
+  if(!Array.isArray(a)){EMSG='Cần một mảng JSON các đề thi.';home();return}
+  const valid=a.filter(x=>x&&x.ma&&x.ten&&Array.isArray(x.cauHoi));
+  if(!valid.length){EMSG='Không có đề thi hợp lệ.';home();return}
+  IMP_EXAMS=valid;
+  try{localStorage.setItem('csdl-exams-imp',JSON.stringify(IMP_EXAMS))}catch(e){}
+  build();EMSG='Đã nhập '+valid.length+' đề thi.';home();
+}
+function clrImpEx(){
+  IMP_EXAMS=[];try{localStorage.removeItem('csdl-exams-imp')}catch(e){}
+  build();EMSG='Đã khôi phục danh sách đề thi mặc định.';home();
+}
+
+function home(){
+  clearInterval(T);
+  const t=Object.values(P.stat).reduce((a,s)=>[a[0]+s[0],a[1]+s[1]],[0,0]);
+  const m=[
+    ['practice','Luyện tập','Có đáp án và giải thích ngay'],
+    ['exam','Thi thử','Chấm cuối bài, có đồng hồ'],
+    ['preset','Đề thi',EXAMS.length+' đề theo cấu trúc sẵn'],
+    ['review','Ôn câu sai',Object.keys(P.wrong).length+' câu đang sai']
+  ];
+  let body='';
+  if(F.mode==='preset'){
+    body=`<h2>Danh sách đề thi</h2>
+    <label class=chk style="margin:0 0 8px"><input type=checkbox ${F.shuf?'checked':''} onchange="F.shuf=this.checked;save()"> Xáo trộn thứ tự đáp án khi làm đề</label>
+    ${renderExams()}`;
+  }else{
+    body=`<h2>Chủ đề</h2><div class=chips>${TP.map((x,i)=>`<button class="chip ${F.topics.includes(x)?'on':''}" onclick="tgl(F.topics,TP[${i}])">${esc(x)}</button>`).join('')}</div>
+    <h2>Độ khó</h2><div class=chips>${DK.map((x,i)=>`<button class="chip ${F.diffs.includes(i+1)?'on':''}" onclick="tgl(F.diffs,${i+1})">${x}</button>`).join('')}</div>
+    <h2>Tùy chọn</h2><div class=row><label>Số câu (0 là tất cả)<input type=number min=0 value=${F.n} oninput="F.n=Math.max(0,+this.value||0);upd()"></label>${F.mode==='exam'?`<label>Thời gian (phút)<input type=number min=1 value=${F.min} oninput="F.min=Math.max(1,+this.value||1);upd()"></label>`:''}</div>
+    <label class=chk><input type=checkbox ${F.shuf?'checked':''} onchange="F.shuf=this.checked;upd()"> Xáo trộn thứ tự câu và đáp án</label>
+    <p id=cnt class=mu></p><button class=main onclick=start()>Bắt đầu làm bài</button>
+    <button class=ghost onclick=rst()>${RA?'Bấm lại để xóa toàn bộ tiến độ':'Xóa tiến độ'}</button>`;
+  }
+  $('app').innerHTML=`<div class=bar><h1>Trắc nghiệm Cơ sở dữ liệu</h1><button class=ghost onclick=tog()>Sáng/Tối</button></div>
+  <p class=mu>${BANK.length} câu trong ngân hàng${t[1]?`, đã trả lời ${t[1]} lượt, đúng ${Math.round(100*t[0]/t[1])}%`:''}.</p>
+  <h2>Chế độ</h2><div class=grid>${m.map(x=>`<button class="seg ${F.mode===x[0]?'on':''}" onclick="F.mode='${x[0]}';home()"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
+  ${body}
+  <h2>Ngân hàng câu hỏi</h2><p class=mu>Đang có ${BANK.length} câu${DUP.length?'; bỏ qua '+DUP.length+' id trùng ('+DUP.slice(0,6).join(', ')+')':''}.</p>
+  <textarea id=imp rows=4 placeholder='Dán mảng JSON của một hoặc nhiều lô câu hỏi'></textarea>
+  <label class=chk><input type=checkbox id=ow> Cho phép câu mới ghi đè câu cùng id (dùng khi nhập lô thay thế)</label>
+  <div class=row><button class=ghost onclick=doImp()>Nhập JSON</button><button class=ghost onclick=showJ()>Xem JSON hiện có</button><button class=ghost onclick=clrImp()>Xóa phần đã nhập</button></div>${MSG?'<pre>'+esc(MSG)+'</pre>':''}`;
+  upd();
+}
+
 function showJ(){$('imp').value=JSON.stringify(BANK)}
 function clrImp(){IMP=[];try{localStorage.removeItem('csdl-bank-imp')}catch(e){}build();MSG='Đã xóa phần đã nhập.';home()}
-function doImp(){const t=$('imp').value.trim().replace(/```(json)?/g,'').replace(/\]\s*\[/g,',');if(!t){MSG='Chưa dán JSON.';home();return}
-let a;try{a=JSON.parse(t)}catch(e){MSG='JSON không hợp lệ: '+e.message;home();return}
-if(!Array.isArray(a)){MSG='Cần một mảng JSON.';home();return}
-const ow=$('ow').checked,ix={};IMP.forEach((q,i)=>{ix[q.id]=i});let ad=0,rp=0;const du=[],bd=[];
-a.forEach((q,i)=>{const ok=q&&q.id&&q.chuDe&&[1,2,3].includes(q.doKho)&&q.cauHoi&&Array.isArray(q.dapAn)&&q.dapAn.length>=2&&Number.isInteger(q.dung)&&q.dung>=0&&q.dung<q.dapAn.length&&q.giaiThich;
-if(!ok){bd.push(q&&q.id?q.id:'#'+(i+1));return}
-if(q.id in ix){if(ow){IMP[ix[q.id]]=q;rp++}else du.push(q.id)}else{ix[q.id]=IMP.length;IMP.push(q);ad++}});
-try{localStorage.setItem('csdl-bank-imp',JSON.stringify(IMP))}catch(e){bd.push('(không lưu được vào trình duyệt)')}
-build();const c={},d=[0,0,0];BANK.forEach(q=>{c[q.chuDe]=(c[q.chuDe]||0)+1;d[q.doKho-1]++});
-MSG='Thêm '+ad+' câu, thay '+rp+' câu. Trùng id bị bỏ: '+(du.length?du.join(', '):'không')+'. Lỗi định dạng: '+(bd.length?bd.join(', '):'không')+'.\nTổng '+BANK.length+' câu (Dễ/TB/Khó: '+d.join('/')+').\n'+Object.entries(c).map(x=>x[0]+': '+x[1]).join('; ');home()}
-function start(){let qs=pool();if(!qs.length)return;if(F.shuf)qs=sh(qs);if(F.n>0)qs=qs.slice(0,F.n);
-S={qs:qs.map(q=>{const ix=q.dapAn.map((_,k)=>k);return{q,o:F.shuf?sh(ix):ix,a:null}}),i:0,armed:false,left:F.min*60,ex:F.mode==='exam'};
-clearInterval(T);if(S.ex)T=setInterval(()=>{S.left--;const e=$('tm');if(e)e.textContent=mmss(Math.max(0,S.left));if(S.left<=0)finish()},1000);show()}
-function show(){const c=S.qs[S.i],q=c.q,lk=!S.ex&&c.a!==null,n=S.qs.length,last=S.i===n-1;
-let h=`<div class=bar><b>Câu ${S.i+1} trên ${n}</b>${S.ex?`<b id=tm>${mmss(Math.max(0,S.left))}</b>`:''}<button class=ghost onclick=home()>Thoát</button></div><div class=pb><i style="width:${(S.i+1)/n*100}%"></i></div>
-<div class=card><div class=tags><span>${esc(q.chuDe)}</span><span>${DK[q.doKho-1]}</span></div><div class=q>${fmt(q.cauHoi)}</div>`;
-c.o.forEach((k,j)=>{let cl='opt';if(lk){if(k===q.dung)cl+=' ok';else if(k===c.a)cl+=' no'}else if(c.a===k)cl+=' sel';
-h+=`<button class="${cl}" ${lk?'disabled':''} onclick=pick(${k})><b>${'ABCDEF'[j]}</b><span>${fmt(q.dapAn[k])}</span></button>`});
-if(lk)h+=`<div class=ex><b>${c.a===q.dung?'Chính xác.':'Chưa đúng.'}</b><br>${fmt(q.giaiThich)}<br><small>Bẫy: ${esc(q.loaiBay)}. Nguồn: ${esc(q.nguon)}.</small></div>`;
-h+='</div><div class=nav>';
-if(S.ex){const u=S.qs.filter(x=>x.a===null).length;h+=`<button class=ghost onclick=go(-1) ${S.i?'':'disabled'}>Trước</button><button class=ghost onclick=go(1) ${last?'disabled':''}>Sau</button><button class=main style="margin:0" onclick=submit()>${S.armed&&u?'Còn '+u+' câu chưa làm, bấm lại để nộp':'Nộp bài'}</button>`}
-else if(lk)h+=`<button class=main style="margin:0" onclick=${last?'finish()':'go(1)'}>${last?'Xem kết quả':'Câu tiếp theo'}</button>`;
-$('app').innerHTML=h+'</div>';scrollTo(0,0)}
+function doImp(){
+  const t=$('imp').value.trim().replace(/```(json)?/g,'').replace(/\]\s*\[/g,',');
+  if(!t){MSG='Chưa dán JSON.';home();return}
+  let a;try{a=JSON.parse(t)}catch(e){MSG='JSON không hợp lệ: '+e.message;home();return}
+  if(!Array.isArray(a)){MSG='Cần một mảng JSON.';home();return}
+  const ow=$('ow').checked,ix={};IMP.forEach((q,i)=>{ix[q.id]=i});let ad=0,rp=0;const du=[],bd=[];
+  a.forEach((q,i)=>{
+    const ok=q&&q.id&&q.chuDe&&[1,2,3].includes(q.doKho)&&q.cauHoi&&Array.isArray(q.dapAn)&&q.dapAn.length>=2&&Number.isInteger(q.dung)&&q.dung>=0&&q.dung<q.dapAn.length&&q.giaiThich;
+    if(!ok){bd.push(q&&q.id?q.id:'#'+(i+1));return}
+    if(q.id in ix){if(ow){IMP[ix[q.id]]=q;rp++}else du.push(q.id)}else{ix[q.id]=IMP.length;IMP.push(q);ad++}
+  });
+  try{localStorage.setItem('csdl-bank-imp',JSON.stringify(IMP))}catch(e){bd.push('(không lưu được vào trình duyệt)')}
+  build();const c={},d=[0,0,0];BANK.forEach(q=>{c[q.chuDe]=(c[q.chuDe]||0)+1;d[q.doKho-1]++});
+  MSG='Thêm '+ad+' câu, thay '+rp+' câu. Trùng id bị bỏ: '+(du.length?du.join(', '):'không')+'. Lỗi định dạng: '+(bd.length?bd.join(', '):'không')+'.\nTổng '+BANK.length+' câu (Dễ/TB/Khó: '+d.join('/')+').\n'+Object.entries(c).map(x=>x[0]+': '+x[1]).join('; ');
+  home();
+}
+
+function start(){
+  let qs=pool();if(!qs.length)return;
+  if(F.shuf)qs=sh(qs);
+  if(F.n>0)qs=qs.slice(0,F.n);
+  S={qs:qs.map(q=>{const ix=q.dapAn.map((_,k)=>k);return{q,o:F.shuf?sh(ix):ix,a:null}}),i:0,armed:false,left:F.min*60,ex:F.mode==='exam',title:'',batch:0};
+  clearInterval(T);
+  if(S.ex)T=setInterval(()=>{S.left--;const e=$('tm');if(e)e.textContent=mmss(Math.max(0,S.left));if(S.left<=0)finish()},1000);
+  show();
+}
+
+function startExam(idx,byBatch){
+  const ex=EXAMS[idx];if(!ex)return;
+  const mp=mapById();
+  const qs=ex.cauHoi.map(id=>mp[id]).filter(Boolean);
+  if(!qs.length)return;
+  S={
+    qs:qs.map(q=>{const ix=q.dapAn.map((_,k)=>k);return{q,o:F.shuf?sh(ix):ix,a:null}}),
+    i:0,armed:false,left:(ex.thoiGianPhut||45)*60,ex:true,
+    title:ex.ten+' ('+ex.ma+')',
+    batch:byBatch?(ex.loSoCau||5):0
+  };
+  clearInterval(T);
+  T=setInterval(()=>{S.left--;const e=$('tm');if(e)e.textContent=mmss(Math.max(0,S.left));if(S.left<=0)finish()},1000);
+  show();
+}
+
+function show(){
+  const c=S.qs[S.i],q=c.q,lk=!S.ex&&c.a!==null,n=S.qs.length,last=S.i===n-1;
+  let batchHtml='';
+  if(S.batch>0){
+    const totalB=Math.ceil(n/S.batch),curB=Math.floor(S.i/S.batch);
+    batchHtml='<div class=batch-bar>'+Array.from({length:totalB},(_,b)=>{
+      const st=b*S.batch,ed=Math.min(n,st+S.batch);
+      const done=S.qs.slice(st,ed).every(x=>x.a!==null);
+      return `<button class="batch-btn ${b===curB?'on':''} ${done?'done':''}" onclick="S.i=${st};show()">Lô ${b+1} (${st+1}–${ed})</button>`;
+    }).join('')+'</div>';
+  }
+  let h=`<div class=bar><b>${S.title?esc(S.title)+' · ':''}Câu ${S.i+1} trên ${n}</b>${S.ex?`<b id=tm>${mmss(Math.max(0,S.left))}</b>`:''}<button class=ghost onclick=home()>Thoát</button></div>
+  <div class=pb><i style="width:${(S.i+1)/n*100}%"></i></div>${batchHtml}
+  <div class=card><div class=tags><span>${esc(q.id)}</span><span>${esc(q.chuDe)}</span><span>${DK[q.doKho-1]}</span></div><div class=q>${fmt(q.cauHoi)}</div>`;
+  c.o.forEach((k,j)=>{
+    let cl='opt';
+    if(lk){if(k===q.dung)cl+=' ok';else if(k===c.a)cl+=' no'}
+    else if(c.a===k)cl+=' sel';
+    h+=`<button class="${cl}" ${lk?'disabled':''} onclick=pick(${k})><b>${'ABCDEF'[j]}</b><span>${fmt(q.dapAn[k])}</span></button>`;
+  });
+  if(lk)h+=`<div class=ex><b>${c.a===q.dung?'Chính xác.':'Chưa đúng.'}</b><br>${fmt(q.giaiThich)}<br><small>Bẫy: ${esc(q.loaiBay)}. Nguồn: ${esc(q.nguon)}.</small></div>`;
+  h+='</div><div class=nav>';
+  if(S.ex){
+    const u=S.qs.filter(x=>x.a===null).length;
+    h+=`<button class=ghost onclick=go(-1) ${S.i?'':'disabled'}>Trước</button><button class=ghost onclick=go(1) ${last?'disabled':''}>Sau</button><button class=main style="margin:0" onclick=submit()>${S.armed&&u?'Còn '+u+' câu chưa làm, bấm lại để nộp':'Nộp bài'}</button>`;
+  }else if(lk){
+    h+=`<button class=main style="margin:0" onclick=${last?'finish()':'go(1)'}>${last?'Xem kết quả':'Câu tiếp theo'}</button>`;
+  }
+  $('app').innerHTML=h+'</div>';scrollTo(0,0);
+}
+
 function pick(k){const c=S.qs[S.i];if(!S.ex){if(c.a!==null)return;c.a=k;rec(c.q,k===c.q.dung)}else{c.a=k;S.armed=false}show()}
 function go(d){S.i=Math.min(S.qs.length-1,Math.max(0,S.i+d));show()}
 function submit(){if(S.qs.some(c=>c.a===null)&&!S.armed){S.armed=true;show();return}finish()}
 function finish(){clearInterval(T);if(S.ex)S.qs.forEach(c=>rec(c.q,c.a===c.q.dung));result()}
-function result(){const r=S.qs,ok=r.filter(c=>c.a===c.q.dung).length,by={};
-r.forEach(c=>{const t=by[c.q.chuDe]||(by[c.q.chuDe]=[0,0]);t[1]++;if(c.a===c.q.dung)t[0]++});
-const bad=r.filter(c=>c.a!==c.q.dung),pc=Math.round(100*ok/r.length);
-let h=`<div class=bar><h1>Kết quả</h1><button class=ghost onclick=home()>Trang chủ</button></div><div class=card><div class=score>${ok}/${r.length}</div><p class=mu>Đúng ${pc}%${S.ex?', còn lại '+mmss(Math.max(0,S.left)):''}.</p>
-<h2>Điểm theo chủ đề</h2>${Object.entries(by).map(([k,v])=>{const p=Math.round(100*v[0]/v[1]);return`<div class="tr ${p<50?'bad':''}"><span>${esc(k)}</span><div class=pb><i style="width:${p}%"></i></div><span>${v[0]}/${v[1]}</span></div>`}).join('')}</div>`;
-if(bad.length){h+=`<h2>Các câu sai (${bad.length})</h2>`;bad.forEach(c=>{const q=c.q;h+=`<div class=w><div class=card><div class=tags><span>${esc(q.id)}</span><span>Bẫy: ${esc(q.loaiBay)}</span></div><div class=q>${fmt(q.cauHoi)}</div>
-<div class="opt no"><b>✗</b><span>${c.a===null?'Chưa trả lời':fmt(q.dapAn[c.a])}</span></div><div class="opt ok"><b>✓</b><span>${fmt(q.dapAn[q.dung])}</span></div>
-<div class=ex>${fmt(q.giaiThich)}<br><small>Nguồn: ${esc(q.nguon)}.</small></div></div></div>`})}
-else h+='<p>Không sai câu nào.</p>';
-$('app').innerHTML=h+`<button class=main onclick="F.mode='review';F.topics=[];F.diffs=[];start()" ${bad.length?'':'disabled'}>Ôn lại các câu sai</button>`;scrollTo(0,0)}
+
+function result(){
+  const r=S.qs,ok=r.filter(c=>c.a===c.q.dung).length,by={};
+  r.forEach(c=>{const t=by[c.q.chuDe]||(by[c.q.chuDe]=[0,0]);t[1]++;if(c.a===c.q.dung)t[0]++});
+  const bad=r.filter(c=>c.a!==c.q.dung),pc=Math.round(100*ok/r.length);
+  let h=`<div class=bar><h1>Kết quả${S.title?' — '+esc(S.title):''}</h1><button class=ghost onclick=home()>Trang chủ</button></div><div class=card><div class=score>${ok}/${r.length}</div><p class=mu>Đúng ${pc}%${S.ex?', còn lại '+mmss(Math.max(0,S.left)):''}.</p>
+  <h2>Điểm theo chủ đề</h2>${Object.entries(by).map(([k,v])=>{const p=Math.round(100*v[0]/v[1]);return`<div class="tr ${p<50?'bad':''}"><span>${esc(k)}</span><div class=pb><i style="width:${p}%"></i></div><span>${v[0]}/${v[1]}</span></div>`}).join('')}</div>`;
+  if(bad.length){
+    h+=`<h2>Các câu sai (${bad.length})</h2>`;
+    bad.forEach(c=>{
+      const q=c.q;
+      h+=`<div class=w><div class=card><div class=tags><span>${esc(q.id)}</span><span>Bẫy: ${esc(q.loaiBay)}</span></div><div class=q>${fmt(q.cauHoi)}</div>
+      <div class="opt no"><b>✗</b><span>${c.a===null?'Chưa trả lời':fmt(q.dapAn[c.a])}</span></div><div class="opt ok"><b>✓</b><span>${fmt(q.dapAn[q.dung])}</span></div>
+      <div class=ex>${fmt(q.giaiThich)}<br><small>Nguồn: ${esc(q.nguon)}.</small></div></div></div>`;
+    });
+  }else h+='<p>Không sai câu nào.</p>';
+  $('app').innerHTML=h+`<button class=main onclick="F.mode='review';F.topics=[];F.diffs=[];start()" ${bad.length?'':'disabled'}>Ôn lại các câu sai</button>`;
+  scrollTo(0,0);
+}
 home();
 </script>
 </body>
